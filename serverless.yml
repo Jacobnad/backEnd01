@@ -1,0 +1,69 @@
+useDotenv: true
+
+org: bonzai12345
+service: bonz-api
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  region: eu-north-1
+
+  environment:
+    DYNAMODB_TABLE: HotelBooking
+
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:Query
+            - dynamodb:Scan
+            - dynamodb:GetItem
+            - dynamodb:PutItem
+            - dynamodb:UpdateItem
+            - dynamodb:DeleteItem
+          Resource:
+            - arn:aws:dynamodb:eu-north-1:*:table/HotelBooking
+
+functions:
+  createBooking:
+    handler: functions/createBooking/index.handler
+    events:
+      - httpApi:
+          path: /bookings
+          method: post
+
+  deleteBooking:
+    handler: functions/deleteBooking/index.handler
+    events:
+      - httpApi:
+          path: /bookings/{bookingId}
+          method: delete
+
+  getBookingById:
+    handler: functions/getBookingById/index.handler
+    events:
+      - httpApi:
+          path: /bookings/{bookingId}
+          method: get
+
+  getAllBookings:
+    handler: functions/getAllBookings/index.handler
+    events:
+      - httpApi:
+          path: /bookings
+          method: get
+
+  getRooms:
+    handler: functions/getRooms/index.handler
+    events:
+      - httpApi:
+          path: /rooms
+          method: get
+
+  updateBooking:
+    handler: functions/updateBooking/index.handler
+    events:
+      - httpApi:
+          path: /bookings/{bookingId}
+          method: put
